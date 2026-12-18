@@ -265,15 +265,34 @@
             padding-left: 8px;
         }
 
-        /* 抜き出したテーブル内での基本余白調整 */
+        /* ========================================
+           抜き出した試合表の枠線・デザイン
+        ======================================== */
         .extracted-match table {
-            margin-left: auto;
-            margin-right: auto;
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px auto;
+            font-size: 0.85rem;
+            background-color: #ffffff;
+        }
+
+        .extracted-match th,
+        .extracted-match td {
+            border: 1px solid #252525;
+            padding: 6px 8px;
+            text-align: center;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .extracted-match th {
+            background-color: #f7f4ec;
+            font-weight: 500;
         }
 
         /* 該当部員名の軽いハイライト */
         .highlight-player {
-            background-color: rgba(123, 48, 45, 0.08);
+            background-color: rgba(123, 48, 45, 0.08) !important;
             font-weight: 600;
             color: var(--vermilion);
         }
@@ -369,6 +388,15 @@
 
             .extracted-match {
                 padding: 14px 8px;
+            }
+
+            .extracted-match table {
+                font-size: 0.72rem;
+            }
+
+            .extracted-match th,
+            .extracted-match td {
+                padding: 4px 5px;
             }
 
             .footer-main { grid-template-columns: 1fr; gap: 25px; padding-bottom: 30px; }
@@ -474,9 +502,9 @@
 
         // URLパラメータを取得
         const params = new URLSearchParams(window.location.search);
-        const targetName = (params.get("name") || "").trim();   // 例: 佐藤
+        const targetName = (params.get("name") || "").trim();      // 例: 佐藤
         const fullName = (params.get("full") || targetName).trim(); // 例: 佐藤 龍一
-        const gradeKanji = (params.get("grade") || "").trim();  // 例: 弐
+        const gradeKanji = (params.get("grade") || "").trim();      // 例: 弐
 
         const nameEl = document.getElementById("playerName");
         const metaEl = document.getElementById("playerMeta");
@@ -507,12 +535,9 @@
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(htmlText, "text/html");
 
-                // 試合表の見た目を維持するため、results-2026.html の table 関連スタイルを安全に取り込む
-                // ※ヘッダーやbodyの指定と衝突しないよう、試合ブロック内の要素に絞って読み込む
                 const matchCards = [];
                 const seen = new Set();
 
-                // よくある試合ブロックのクラス名から優先的に取得し、無ければ table 単位で取得
                 const candidates = doc.querySelectorAll(".match-card, .match-block, .result-card, .game-card, section.match, .match");
                 const targets = candidates.length > 0 ? Array.from(candidates) : Array.from(doc.querySelectorAll("table"));
 
@@ -520,7 +545,6 @@
                     const text = el.textContent || "";
                     if (!text.includes(targetName)) return;
 
-                    // 親の試合ブロックがすでに取り込まれていれば重複を避ける
                     let wrapper = el;
                     if (el.tagName === "TABLE" && el.parentElement && el.parentElement.tagName !== "BODY" && el.parentElement.children.length <= 4) {
                         wrapper = el.parentElement;
