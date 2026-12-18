@@ -640,9 +640,9 @@
             </div>
 
             <div class="page-header">
-                <div class="section-label">PLAYER RESULTS 2026</div>
+                <div class="section-label">PLAYER RESULTS</div>
                 <h1 class="page-title" id="playerName">出場試合一覧</h1>
-                <p class="player-meta" id="playerMeta">令和8年度 出場記録</p>
+                <p class="player-meta" id="playerMeta">出場記録</p>
             </div>
 
             <div id="resultsContainer">
@@ -718,11 +718,19 @@
             nameEl.textContent = fullName;
             document.title = `${fullName} 出場試合一覧 | 成蹊大学弓道部`;
             metaEl.textContent = gradeKanji
-                ? `令和8年度（${gradeKanji}回生） 出場記録`
-                : "令和8年度 出場記録";
+                ? `${gradeKanji}回生 出場記録`
+                : "出場記録";
         }
 
-        // results-2026.html から .match-block をそのまま抽出
+        // 読み込む年度ファイル一覧（新しい年度が増えたら先頭に追加）
+        const resultFiles = [
+            "results-2026.html",
+            "results-2025.html",
+            "results-2024.html",
+            "results-2023.html"
+        ];
+
+        // 全年度ファイルから .match-block を抽出
         async function loadPlayerResults() {
             if (!targetName) {
                 container.innerHTML = `<div class="status-message">部員が指定されていません。<a href="members.html" style="text-decoration: underline;">部員紹介</a>から選択してください。</div>`;
@@ -730,45 +738,47 @@
             }
 
             try {
-                const res = await fetch("results-2026.html", { cache: "no-store" });
-                if (!res.ok) {
-                    throw new Error(`results-2026.html の読み込みに失敗しました (${res.status})`);
-                }
-                const htmlText = await res.text();
                 const parser = new DOMParser();
-                const doc = parser.parseFromString(htmlText, "text/html");
-
-                const matchBlocks = Array.from(doc.querySelectorAll(".match-block"));
                 const matchedNodes = [];
 
-                matchBlocks.forEach(block => {
-                    const text = block.textContent || "";
-                    if (!text.includes(targetName)) return;
+                for (const file of resultFiles) {
+                    const res = await fetch(file, { cache: "no-store" });
+                    // まだ作成・アップロードされていない年度ファイルはスキップ
+                    if (!res.ok) continue;
 
-                    const clone = block.cloneNode(true);
+                    const htmlText = await res.text();
+                    const doc = parser.parseFromString(htmlText, "text/html");
+                    const matchBlocks = Array.from(doc.querySelectorAll(".match-block"));
 
-                    // 男子・女子のバッジを .match-meta に追加
-                    const gender = clone.dataset.gender;
-                    const meta = clone.querySelector(".match-meta");
-                    if (gender && meta) {
-                        const badge = document.createElement("span");
-                        badge.className = "match-gender-badge";
-                        badge.textContent = gender;
-                        meta.prepend(badge);
-                    }
+                    matchBlocks.forEach(block => {
+                        const text = block.textContent || "";
+                        if (!text.includes(targetName)) return;
 
-                    // 該当部員名のセルを軽くハイライト
-                    clone.querySelectorAll(".player-name").forEach(cell => {
-                        if ((cell.textContent || "").includes(targetName)) {
-                            cell.classList.add("highlight-player");
+                        const clone = block.cloneNode(true);
+
+                        // 男子・女子のバッジを .match-meta に追加
+                        const gender = clone.dataset.gender;
+                        const meta = clone.querySelector(".match-meta");
+                        if (gender && meta) {
+                            const badge = document.createElement("span");
+                            badge.className = "match-gender-badge";
+                            badge.textContent = gender;
+                            meta.prepend(badge);
                         }
-                    });
 
-                    matchedNodes.push(clone);
-                });
+                        // 該当部員名のセルを軽くハイライト
+                        clone.querySelectorAll(".player-name").forEach(cell => {
+                            if ((cell.textContent || "").includes(targetName)) {
+                                cell.classList.add("highlight-player");
+                            }
+                        });
+
+                        matchedNodes.push(clone);
+                    });
+                }
 
                 if (matchedNodes.length === 0) {
-                    container.innerHTML = `<div class="status-message">令和8年度の試合記録（results-2026.html）に「${fullName}」さんの出場記録はまだ登録されていません。</div>`;
+                    container.innerHTML = `<div class="status-message">「${fullName}」さんの出場記録はまだ登録されていません。</div>`;
                     return;
                 }
 
@@ -777,7 +787,7 @@
 
             } catch (err) {
                 console.error(err);
-                container.innerHTML = `<div class="status-message">試合データの読み込みに失敗しました。<br>GitHub Pages に <strong>results-2026.html</strong> が同じフォルダに配置されているか確認してください。</div>`;
+                container.innerHTML = `<div class="status-message">試合データの読み込みに失敗しました。</div>`;
             }
         }
 
