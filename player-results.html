@@ -231,17 +231,6 @@
             margin: 0;
         }
 
-        .player-count {
-            display: inline-block;
-            margin-top: 14px;
-            padding: 4px 16px;
-            font-size: 0.78rem;
-            color: var(--vermilion);
-            border: 1px solid rgba(123, 48, 45, 0.3);
-            background: var(--white);
-            line-height: 1.6;
-        }
-
         .status-message {
             text-align: center;
             padding: 50px 20px;
@@ -654,7 +643,6 @@
                 <div class="section-label">PLAYER RESULTS 2026</div>
                 <h1 class="page-title" id="playerName">出場試合一覧</h1>
                 <p class="player-meta" id="playerMeta">令和8年度 出場記録</p>
-                <div class="player-count" id="playerCount" style="display: none;"></div>
             </div>
 
             <div id="resultsContainer">
@@ -724,7 +712,6 @@
 
         const nameEl = document.getElementById("playerName");
         const metaEl = document.getElementById("playerMeta");
-        const countEl = document.getElementById("playerCount");
         const container = document.getElementById("resultsContainer");
 
         if (fullName) {
@@ -781,14 +768,10 @@
                 });
 
                 if (matchedNodes.length === 0) {
-                    countEl.style.display = "inline-block";
-                    countEl.textContent = "出場記録：0件";
                     container.innerHTML = `<div class="status-message">令和8年度の試合記録（results-2026.html）に「${fullName}」さんの出場記録はまだ登録されていません。</div>`;
                     return;
                 }
 
-                countEl.style.display = "inline-block";
-                countEl.textContent = `出場記録：${matchedNodes.length}件`;
                 container.innerHTML = "";
                 matchedNodes.forEach(node => container.appendChild(node));
 
