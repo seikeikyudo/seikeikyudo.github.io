@@ -730,6 +730,31 @@
             "results-2023.html"
         ];
 
+        // 漢数字⇔数値の変換
+        const kanjiToNum = { "壱": 1, "一": 1, "弐": 2, "二": 2, "参": 3, "三": 3, "四": 4 };
+        const numToKanji = { 1: ["壱", "一"], 2: ["弐", "二"], 3: ["参", "三"], 4: ["四"] };
+        const BASE_YEAR = 2026; // members.html の現在の年度
+
+        // 対象年度での「苗字(学年)」の候補パターンを作る
+        function getSearchPatterns(name, currentGradeKanji, fileName) {
+            const currentGradeNum = kanjiToNum[currentGradeKanji];
+            if (!currentGradeNum) return [name];
+
+            const yearMatch = fileName.match(/(\d{4})/);
+            const fileYear = yearMatch ? parseInt(yearMatch[1], 10) : BASE_YEAR;
+            const targetGradeNum = currentGradeNum - (BASE_YEAR - fileYear);
+
+            // 入部前（0年以下）や卒業後の年度は探さない
+            if (targetGradeNum < 1 || targetGradeNum > 4) return [];
+
+            const patterns = [`${name}(${targetGradeNum}年)`, `${name}（${targetGradeNum}年）`];
+            (numToKanji[targetGradeNum] || []).forEach(k => {
+                patterns.push(`${name}(${k}年)`);
+                patterns.push(`${name}（${k}年）`);
+            });
+            return patterns;
+        }
+
         // 全年度ファイルから .match-block を抽出
         async function loadPlayerResults() {
             if (!targetName) {
@@ -742,6 +767,9 @@
                 const matchedNodes = [];
 
                 for (const file of resultFiles) {
+                    const patterns = getSearchPatterns(targetName, gradeKanji, file);
+                    if (patterns.length === 0) continue;
+
                     const res = await fetch(file, { cache: "no-store" });
                     // まだ作成・アップロードされていない年度ファイルはスキップ
                     if (!res.ok) continue;
@@ -752,7 +780,8 @@
 
                     matchBlocks.forEach(block => {
                         const text = block.textContent || "";
-                        if (!text.includes(targetName)) return;
+                        const isMatch = patterns.some(p => text.includes(p));
+                        if (!isMatch) return;
 
                         const clone = block.cloneNode(true);
 
@@ -766,9 +795,10 @@
                             meta.prepend(badge);
                         }
 
-                        // 該当部員名のセルを軽くハイライト
+                        // 該当部員名のセルだけハイライト
                         clone.querySelectorAll(".player-name").forEach(cell => {
-                            if ((cell.textContent || "").includes(targetName)) {
+                            const cellText = cell.textContent || "";
+                            if (patterns.some(p => cellText.includes(p))) {
                                 cell.classList.add("highlight-player");
                             }
                         });
