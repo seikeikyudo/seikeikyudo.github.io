@@ -133,6 +133,8 @@
         /* ハンバーガーメニュー */
         .menu-toggle {
             display: none;
+            position: relative;
+            z-index: 1100;
             width: 34px;
             height: 25px;
             padding: 0;
@@ -155,6 +157,21 @@
 
         .sp-nav {
             display: none;
+        }
+
+        .nav-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 998;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-overlay.open {
+            display: block;
+            opacity: 1;
         }
 
         /* ========================================
@@ -457,6 +474,8 @@
                 <li><a href="join.html">入部案内</a></li>
             </ul>
         </nav>
+
+        <div class="nav-overlay" id="navOverlay"></div>
     </header>
 
     <!-- ========================================
@@ -1078,19 +1097,28 @@
     <script>
         const menuToggle = document.getElementById("menuToggle");
         const spNav = document.getElementById("spNav");
+        const navOverlay = document.getElementById("navOverlay");
+
+        function closeMenu() {
+            menuToggle.classList.remove("open");
+            spNav.classList.remove("open");
+            navOverlay.classList.remove("open");
+            menuToggle.setAttribute("aria-label", "メニューを開く");
+        }
 
         menuToggle.addEventListener("click", () => {
-            menuToggle.classList.toggle("open");
+            const isOpen = menuToggle.classList.toggle("open");
             spNav.classList.toggle("open");
+            navOverlay.classList.toggle("open");
+            menuToggle.setAttribute("aria-label", isOpen ? "メニューを閉じる" : "メニューを開く");
         });
+
+        navOverlay.addEventListener("click", closeMenu);
 
         // スマホメニューのリンクをクリックしたら閉じる
         const spLinks = spNav.querySelectorAll("a");
         spLinks.forEach(link => {
-            link.addEventListener("click", () => {
-                menuToggle.classList.remove("open");
-                spNav.classList.remove("open");
-            });
+            link.addEventListener("click", closeMenu);
         });
 
         // 各学年のタイトル（4回生→四, 3回生→参, 2回生→弐, 1回生→壱）から自動判定してリンク化
