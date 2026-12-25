@@ -35,11 +35,31 @@
       width: 400px; /* PCでの表示サイズ。大きくしたい場合は数値を上げてください */
       height: auto;
       display: block;
+      margin-bottom: 32px; /* ボタンとの余白を追加 */
+    }
+
+    /* ボタンのスタイル */
+    .home-btn {
+      display: inline-block;
+      padding: 12px 32px;
+      background-color: #333333;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: background-color 0.2s;
+    }
+
+    .home-btn:hover {
+      background-color: #555555;
     }
   </style>
 </head>
 <body>
   <p>申し訳ありません。<br>現在ページ作成中です</p>
   <img src="sorry.jpg" alt="謝罪している写真">
+  
+  <!-- ホームに戻るボタン -->
+  <a href="index.html" class="home-btn">ホームに戻る</a>
 </body>
 </html>
